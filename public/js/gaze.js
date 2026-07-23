@@ -7,8 +7,9 @@
 // Talking to a person = mostly centred fixation. Thinking = drift-and-hold.
 // We separate these using horizontal scan energy + gaze offset.
 
-import { FaceLandmarker, FilesetResolver }
-  from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+// NOTE: MediaPipe is imported lazily inside init() (dynamic import) so that a
+// blocked/offline CDN degrades gracefully — the rest of the app (mic latency,
+// cadence, transcript, judge) keeps working even if gaze is unavailable.
 
 const L = { irisIn: 469, irisOut: 471, cornerOut: 33, cornerIn: 133, lidTop: 159, lidBot: 145 };
 const R = { irisIn: 474, irisOut: 476, cornerOut: 263, cornerIn: 362, lidTop: 386, lidBot: 374 };
@@ -24,6 +25,8 @@ export class GazeTracker {
   }
 
   async init() {
+    const { FaceLandmarker, FilesetResolver } =
+      await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
     const files = await FilesetResolver.forVisionTasks(
       'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
     this.landmarker = await FaceLandmarker.createFromOptions(files, {
