@@ -76,12 +76,14 @@ Browser (candidate.html)                    Node server                 Browser 
 ─ getUserMedia (cam/mic, consented)          ─ Express REST + WS         ─ live WebSocket feed
 ─ gaze.js   → reading likelihood      ──►    ─ risk.js  fusion/scoring   ─ risk gauge + states
 ─ vad.js    → latency + cadence        POST  ─ judge.js Azure/heuristic  ─ per-signal breakdown
-─ Web Speech→ transcript                     (raw A/V never leaves       ─ per-answer analysis
-─ focus/display events                        the browser)               ─ evidence timeline
+─ Web Speech→ transcript                     (server gets only            ─ per-answer analysis
+─ focus/display events                        scores + transcript)        ─ evidence timeline
 ```
 
 ## Privacy
-Consent is explicit and per-capability. **Raw video and audio never leave the browser** — only derived scores (0–1) and the answer transcript (needed for the authenticity judge) are sent to the server. Sessions are in-memory only.
+Consent is explicit and per-capability. **No raw video or audio ever reaches our server** — camera frames (gaze) and audio timing/cadence are processed in the browser; only derived scores (0–1) and the answer transcript (needed for the authenticity judge) are sent up. Sessions are in-memory only.
+
+> **Honest caveat:** the transcript is produced by the browser's built-in speech recognition (Chrome's Web Speech API), which streams microphone audio to Google's cloud speech service. So audio *does* leave the device via that path, even though our own server never receives it. For a fully-local guarantee, swap in server-side **Whisper/Vosk** (documented as a next step).
 
 ## What it can't catch (honest)
 Memorised/paraphrased answers, an audio-only earpiece with no reading, or a candidate who reads very naturally. A second monitor or occasional tab-switching **will not** flag on their own. This is a reviewer aid, not an automatic gate.

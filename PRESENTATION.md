@@ -19,7 +19,7 @@
 - **Answer-onset latency** (Web Audio): the silent gap while it hears → generates → is read.
 - **Read-aloud cadence**: steady, filler-free delivery.
 - **Answer authenticity** (Azure OpenAI / offline): "reads like verbatim AI".
-- Zero install: all in the browser. Raw A/V never leaves the device.
+- Zero install: all in the browser. No raw A/V reaches our server — only scores + transcript (note: Chrome's captions use Google's speech service).
 
 ### Slide 4 — The defensible bit: correlation (40s)
 - Any one signal has an innocent explanation (slow thinker, articulate candidate, second monitor).

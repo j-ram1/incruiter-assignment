@@ -26,7 +26,7 @@ The dashboard shows the live score and state, each signal's value + weight + *wh
 - **Dependencies:** best in Chromium browsers (Web Speech API); the face model and speech service need internet. The offline heuristic judge weakens the content signal but the demo still runs without any API key.
 
 ## Privacy
-Consent is explicit and per-capability (camera / mic / display). **Raw audio and video never leave the browser** — only derived 0–1 scores and the answer transcript are sent to the server; sessions are in-memory only.
+Consent is explicit and per-capability (camera / mic / display). **No raw audio or video ever reaches our server** — camera frames (gaze) and audio timing/cadence are processed in the browser, and only derived 0–1 scores plus the answer transcript are sent up; sessions are in-memory only. One honest caveat: the browser's built-in speech recognition (e.g. Chrome's Web Speech API) streams microphone audio to its own cloud speech service to produce the transcript, so audio does leave the device via that path. A fully-local option (Whisper/Vosk) is a documented next step for deployments that need it.
 
 ## What's next
 Per-candidate calibration (baseline latency/cadence from a warm-up question), a browser-native lip-sync vs. audio-onset cross-check, and detection of the tell-tale system-audio capture some tools use.
