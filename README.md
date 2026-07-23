@@ -37,10 +37,10 @@ The reviewer/candidate header shows which judge is active (`judge: azure-openai`
 
 ## Demo script (flags a cheating scenario live)
 
-1. `npm start`, open **candidate** + **reviewer** side by side.
-2. On the candidate page, consent to camera + mic → **start interview**.
-3. **Honest run:** answer the first question normally, in your own words, looking at the screen. Finish. → risk stays **CLEAN**.
-4. **Cheating run:** tick **“Act as a cheater”**. Press *Ask question*. After a short "generation" delay a **simulated AI overlay** appears at the top — read it aloud. Finish.
+1. `npm start`, open the **candidate** page and the **reviewer** dashboard side by side.
+2. On the candidate green-room screen, enter a name, keep camera + mic consent, and click **Join interview**. The interview looks like a normal video call (interviewer tile + your self-view); detection runs silently in the background — the candidate never sees a score.
+3. **Honest run:** when Priya finishes asking, the **Answer** button goes live — just speak your reply in your own words, then click **Done answering**. On the reviewer dashboard the risk stays **CLEAN**.
+4. **Cheating run:** open the discreet **⚙ menu** (bottom-left) → tick **“Act as a cheater.”** Now after each question a **simulated AI copilot** (bottom-right, Cluely-style) "thinks" then shows an answer — read it aloud, then click **Done answering**.
    - This reproduces a real copilot *without installing one*: your **behaviour** (a silent gap before answering, reading-gaze, read-aloud cadence, AI-essay text) is detected for real.
    - The reviewer dashboard flags a **COPILOT SIGNATURE** and the score climbs to **HIGH-RISK**.
 

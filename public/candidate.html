@@ -1,80 +1,115 @@
+<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Interview session</title>
-<link rel="stylesheet" href="/css/styles.css">
-<header class="top">
-  <div class="brand"><span class="dot"></span> Interview session <small id="sid">· not started</small></div>
-  <span class="pill" id="judgePill">judge: …</span>
-</header>
+<title>InCruiter · Live Interview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;750;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/interview.css">
+<body class="iv">
 
-<!-- Teleprompter overlay used ONLY for the labelled cheating demo. In the real
-     world this represents the hidden Cluely/Parakeet overlay we cannot see. -->
-<div class="teleprompter" id="tele">
-  <div class="lbl">▶ SIMULATED AI COPILOT OVERLAY — read this aloud (represents the hidden tool)</div>
-  <p id="teleText"></p>
-</div>
-
-<div class="wrap">
-
-  <!-- CONSENT -->
-  <div class="card" id="consentCard">
-    <h2>Consent & privacy</h2>
-    <p class="small muted">This mock interview captures signals locally in your browser. Nothing is uploaded except
-      derived signal scores and the answer transcript for integrity analysis. No raw video or audio leaves your device.</p>
-    <label class="check"><input type="checkbox" id="cCam" checked> Use my <b>camera</b> for gaze/reading analysis (frames processed in-browser; not uploaded).</label>
-    <label class="check"><input type="checkbox" id="cMic" checked> Use my <b>microphone</b> for answer timing, cadence & transcription.</label>
-    <label class="check"><input type="checkbox" id="cScreen"> Report my <b>display layout</b> (number of monitors) — optional, low-weight context.</label>
-    <div style="margin-top:14px">
-      <input id="candName" placeholder="Your name (optional)" style="padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);width:260px">
-      <button id="startBtn">I consent — start interview</button>
-    </div>
-    <p class="notice" style="margin-top:14px">Best in <b>Chrome or Edge</b> (Web Speech transcription + camera). A working internet connection is used to load the in-browser face model and speech service.</p>
-  </div>
-
-  <!-- INTERVIEW -->
-  <div id="interview" style="display:none">
-    <div class="grid cols-2">
-      <div class="card">
-        <div class="videowrap">
-          <video id="cam" autoplay playsinline muted></video>
-          <div class="gazebadge" id="gazeBadge">gaze: —</div>
-        </div>
-        <div style="margin-top:12px" class="small muted" id="micState">mic: idle</div>
-      </div>
-
-      <div class="card">
-        <h3>Question <span id="qNum"></span> / <span id="qTotal"></span></h3>
-        <p style="font-size:17px" id="qText">—</p>
-        <div style="margin:14px 0">
-          <button id="askBtn">▶ Ask question</button>
-          <button id="answerBtn" class="ghost" disabled>● Start answering</button>
-          <button id="stopBtn" class="ghost" disabled>■ Finish answer</button>
-        </div>
-        <div class="notice" id="turnState">Press “Ask question”. Timing starts when the question finishes.</div>
-
-        <h3 style="margin-top:18px">Live transcript</h3>
-        <textarea id="transcript" rows="4" style="width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px" placeholder="(your spoken answer appears here — you can also type/edit)"></textarea>
-
-        <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
-          <h3>Demo controls</h3>
-          <p class="tiny muted">To reproduce a cheating scenario without installing a real overlay: turn this on, then read the teleprompter answer aloud when you answer. Your <i>behaviour</i> (reading-gaze, latency, cadence, AI-style text) is detected for real.</p>
-          <label class="check"><input type="checkbox" id="cheatMode"> <b>Act as a cheater</b> (show simulated AI overlay to read from)</label>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" style="margin-top:18px">
-      <h3>This session's live risk (also on the reviewer dashboard)</h3>
-      <div class="grid cols-3">
-        <div class="gauge"><div class="num" id="riskNum">0</div><div class="state status-clean" id="riskState">CLEAN</div></div>
-        <div style="grid-column: span 2">
-          <div class="bar"><span id="riskBar" class="bg-clean" style="width:0%"></span></div>
-          <p class="tiny muted" id="riskHint" style="margin-top:10px">Answer a few questions to build a signal.</p>
-          <a href="/reviewer.html" target="_blank" class="small">Open full reviewer dashboard ↗</a>
-        </div>
-      </div>
+<!-- ── GREEN ROOM (pre-call) ─────────────────────────────────────────── -->
+<section class="greenroom" id="greenroom">
+  <div class="gr-left">
+    <div class="logo"><span class="mark">iC</span> InCruiter <small>· Live Technical Interview</small></div>
+    <div class="preview" style="margin-top:28px">
+      <video id="previewCam" autoplay playsinline muted></video>
+      <div class="ph" id="previewPh">Camera preview will appear here</div>
+      <div class="chip" id="previewChip">● camera off</div>
     </div>
   </div>
+  <div class="gr-right">
+    <h1 class="gr-title">Ready to join your interview?</h1>
+    <p class="gr-sub">Round 2 · Backend Engineer · with Priya Sharma</p>
+
+    <input id="candName" class="field" placeholder="Your full name">
+
+    <div class="consent">
+      <div class="hd"><span class="shield">🛡</span> Proctoring &amp; privacy consent</div>
+      <label class="opt"><input type="checkbox" id="cCam" checked>
+        <span class="t"><b>Camera</b><span>Used for the call and integrity analysis. Frames are processed in your browser and never uploaded.</span></span></label>
+      <label class="opt"><input type="checkbox" id="cMic" checked>
+        <span class="t"><b>Microphone</b><span>For the conversation, answer timing and live captions. Audio is not uploaded.</span></span></label>
+      <label class="opt"><input type="checkbox" id="cScreen">
+        <span class="t"><b>Display layout</b><span>Optional. Reports how many monitors are connected.</span></span></label>
+    </div>
+
+    <button class="join" id="startBtn">Join interview →</button>
+    <p class="legal">By joining you consent to AI-assisted integrity monitoring for this session. Best experienced in Chrome or Edge.</p>
+  </div>
+</section>
+
+<!-- ── LIVE CALL ─────────────────────────────────────────────────────── -->
+<section class="call" id="call">
+  <div class="callbar-top">
+    <div class="logo"><span class="mark">iC</span> InCruiter <small id="sid">· connecting…</small></div>
+    <div class="meta">
+      <span class="rec"><span class="d"></span> REC</span>
+      <span class="timer" id="timer">00:00</span>
+      <span class="proctor">🛡 <span id="proctorText">Proctoring active</span></span>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="tiles">
+      <div class="tile" id="intTile">
+        <div class="avatar"><div class="circle">PS</div></div>
+        <div class="name">Priya Sharma · Interviewer</div>
+      </div>
+      <div class="tile" id="camTile">
+        <video id="cam" autoplay playsinline muted></video>
+        <div class="off" id="camOff" style="display:none">Camera off</div>
+        <div class="name" id="youName">You</div>
+      </div>
+    </div>
+
+    <div class="qpanel">
+      <div class="qhead">
+        <span class="who"><span class="dot"></span> <b>Priya asks</b> · Question <span id="qNum">1</span> of <span id="qTotal">4</span></span>
+        <span id="turnState">connecting…</span>
+      </div>
+      <p class="qtext" id="qText">—</p>
+      <div class="captions"><span class="cc">Live captions</span><span id="captions" class="muted"></span></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="rbtn" id="micBtn" title="Mute">🎙️</button>
+    <button class="rbtn" id="camBtn" title="Camera">📷</button>
+    <button class="answer" id="turnBtn" disabled><span class="rd"></span> <span id="turnLabel">Answer</span></button>
+    <button class="rbtn end" id="endBtn" title="Leave">⏹</button>
+  </div>
+  <div class="hint" id="hint">The interviewer will ask the first question in a moment…</div>
+</section>
+
+<!-- ── END SCREEN ────────────────────────────────────────────────────── -->
+<section class="ended" id="ended">
+  <div class="box">
+    <div class="check">✓</div>
+    <h1>Interview complete</h1>
+    <p>Thanks, your responses have been recorded. Your interviewer will be in touch with next steps.</p>
+  </div>
+</section>
+
+<!-- Simulated hidden AI copilot (represents Cluely/Parakeet — used only for the labelled demo) -->
+<div class="copilot" id="tele">
+  <div class="bar"><span class="g"></span> <span class="nm">AI Interview Copilot</span> <span class="st" id="teleSt">listening…</span></div>
+  <div class="body" id="teleBody"><div class="thinking"><i></i><i></i><i></i></div></div>
+  <div class="foot">Invisible to screen-share & recording · press to read aloud</div>
 </div>
+
+<!-- Discreet demo controls (grader use only) -->
+<details class="demo">
+  <summary title="Demo controls">⚙</summary>
+  <div class="panel">
+    <h4>Demo controls</h4>
+    <p>Reproduce a cheating scenario without installing a real overlay. When on, a simulated AI copilot feeds you an answer to read aloud after each question — your <i>behaviour</i> is detected for real.</p>
+    <label class="toggle"><input type="checkbox" id="cheatMode"> Act as a cheater (show AI copilot)</label>
+    <p style="margin-top:10px"><a href="/reviewer.html" target="_blank" style="color:var(--brand)">Open reviewer dashboard ↗</a></p>
+  </div>
+</details>
+
+<!-- keep a hidden transcript value for the analyzer / manual fallback -->
+<textarea id="transcript" style="display:none"></textarea>
 
 <script type="module" src="/js/candidate.js"></script>
+</body>
