@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catch the Invisible AI Cheater — InCruiter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0c12; --panel:#12151f; --panel2:#191d2a; --edge:#28304150; --edge2:#2b3446;
+    --txt:#eef2f8; --sub:#9aa6b8; --brand:#6b7bff; --brand2:#9a7bff;
+    --ok:#28c483; --amber:#f0b429; --red:#ff5468;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(1200px 700px at 78% -8%, #1a2140, #0a0c12 62%), var(--ink);
+    color:var(--txt); font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased; overflow:hidden;
+  }
+  .deck{height:100vh;width:100vw;position:relative}
+  .slide{
+    position:absolute; inset:0; display:none; flex-direction:column; justify-content:center;
+    padding:6vh 8vw; opacity:0; transition:opacity .35s ease;
+  }
+  .slide.on{display:flex; opacity:1}
+  .kicker{font-size:14px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
+    color:transparent;background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+  h1{font-size:clamp(34px,5.4vw,68px);font-weight:900;letter-spacing:-1.5px;line-height:1.02}
+  h2{font-size:clamp(28px,4vw,50px);font-weight:800;letter-spacing:-1px;line-height:1.08;margin-bottom:22px}
+  p.lead{font-size:clamp(16px,1.7vw,22px);color:var(--sub);line-height:1.55;max-width:900px}
+  .brandbar{position:fixed;top:22px;left:8vw;display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;z-index:5}
+  .brandbar .mark{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:900;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 4px 14px rgba(107,123,255,.5)}
+  .brandbar small{color:var(--sub);font-weight:500}
+
+  /* title slide */
+  .title .tag{margin-top:26px;font-size:clamp(15px,1.8vw,22px);color:var(--txt);font-weight:600}
+  .title .who{margin-top:38px;color:var(--sub);font-size:15px}
+  .grad{color:transparent;background:linear-gradient(120deg,#fff 10%,var(--brand) 55%,var(--brand2));-webkit-background-clip:text;background-clip:text}
+
+  /* rule chips */
+  .rules{display:flex;gap:16px;flex-wrap:wrap;margin-top:30px}
+  .rule{background:var(--panel);border:1px solid var(--edge2);border-radius:14px;padding:16px 18px;max-width:420px}
+  .rule b{display:block;font-size:17px;margin-bottom:4px}
+  .rule span{color:var(--sub);font-size:14.5px}
+  .rule .n{color:var(--brand);font-weight:800;margin-right:6px}
+
+  /* loop */
+  .loop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:28px}
+  .loop .step{background:var(--panel);border:1px solid var(--edge2);border-radius:12px;padding:14px 18px;font-weight:600}
+  .loop .step small{display:block;color:var(--sub);font-weight:500;font-size:12.5px;margin-top:3px}
+  .loop .ar{color:var(--brand);font-size:22px;font-weight:800}
+  .loop .gap{border-color:#3a4a2f;background:#141a12}
+  .loop .read{border-color:#3a2f4a;background:#181222}
+
+  /* signal cards */
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:12px}
+  .sig{background:var(--panel);border:1px solid var(--edge2);border-radius:16px;padding:20px}
+  .sig .w{float:right;font-size:12px;color:var(--brand);font-weight:800;background:#161b2e;border:1px solid var(--edge2);padding:3px 9px;border-radius:999px}
+  .sig h3{font-size:18px;margin-bottom:8px}
+  .sig p{color:var(--sub);font-size:13.5px;line-height:1.5}
+  .sig .tech{margin-top:10px;font-size:12px;color:#7f8ba0;font-weight:600}
+  .foot{margin-top:20px;color:var(--sub);font-size:14px}
+
+  /* signature box + bands */
+  .sigbox{background:linear-gradient(90deg,rgba(107,123,255,.14),rgba(154,123,255,.08));
+    border:1px solid #4a4bb7;border-radius:16px;padding:22px 24px;margin-bottom:22px;max-width:920px}
+  .sigbox .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(15px,1.7vw,20px);font-weight:600;line-height:1.6}
+  .sigbox .hl{color:#c9d0ff}
+  .bands{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:920px}
+  .band{border-radius:14px;padding:18px;border:1px solid var(--edge2);background:var(--panel)}
+  .band b{font-size:20px;font-weight:800}
+  .band span{display:block;color:var(--sub);font-size:14px;margin-top:4px}
+  .band.clean b{color:var(--ok)} .band.susp b{color:var(--amber)} .band.high b{color:var(--red)}
+  .note{margin-top:22px;font-size:16px;color:var(--txt)}
+  .note .pill{background:#161b2e;border:1px solid var(--edge2);border-radius:999px;padding:4px 12px;color:var(--sub);font-size:13px}
+
+  /* architecture */
+  .arch{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:14px;align-items:center;margin-top:10px}
+  .surface{background:var(--panel);border:1px solid var(--edge2);border-radius:16px;padding:20px;min-height:220px}
+  .surface h3{font-size:17px;margin-bottom:12px}
+  .surface ul{list-style:none;color:var(--sub);font-size:13.5px;line-height:1.9}
+  .surface .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-bottom:12px}
+  .b-teal{background:rgba(40,196,131,.14);color:#7ff0c0;border:1px solid #2f6b4f}
+  .b-purp{background:rgba(154,123,255,.14);color:#c9b8ff;border:1px solid #4a3f89}
+  .b-blue{background:rgba(107,123,255,.14);color:#b9c2ff;border:1px solid #3f4a89}
+  .flow{color:var(--brand);font-size:26px;font-weight:800;text-align:center}
+  .flow small{display:block;color:var(--sub);font-size:11px;font-weight:600;white-space:nowrap}
+
+  /* demo results */
+  .results{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;margin-top:6px}
+  .res{border-radius:18px;padding:28px;border:1px solid var(--edge2);background:var(--panel);text-align:center}
+  .res .num{font-size:72px;font-weight:900;line-height:1}
+  .res.clean{border-color:#2f6b4f} .res.clean .num{color:var(--ok)}
+  .res.high{border-color:#7a2b38} .res.high .num{color:var(--red)}
+  .res .st{font-size:16px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-top:8px}
+  .res .cap{color:var(--sub);font-size:14px;margin-top:10px}
+  .steps{margin-top:22px;color:var(--sub);font-size:15px;line-height:1.7}
+  .steps b{color:var(--txt)}
+
+  /* two columns */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:960px;margin-top:6px}
+  .col h3{font-size:16px;margin-bottom:12px}
+  .col.catch h3{color:var(--ok)} .col.miss h3{color:var(--red)}
+  .col ul{list-style:none;color:var(--sub);font-size:15px;line-height:1.9}
+  .col li::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:10px;vertical-align:middle}
+  .col.catch li::before{background:var(--ok)} .col.miss li::before{background:var(--red)}
+
+  /* chips */
+  .chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;max-width:900px}
+  .chip{background:var(--panel);border:1px solid var(--edge2);border-radius:12px;padding:14px 18px;font-weight:600;font-size:15px}
+  .chip small{display:block;color:var(--sub);font-weight:500;font-size:12.5px;margin-top:3px}
+  .close{margin-top:34px;font-size:clamp(18px,2.2vw,26px);font-weight:700}
+
+  /* nav */
+  .nav{position:fixed;bottom:20px;right:24px;display:flex;align-items:center;gap:14px;z-index:6}
+  .dots{display:flex;gap:7px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#33405a;cursor:pointer}
+  .dot.on{background:var(--brand);box-shadow:0 0 10px var(--brand)}
+  .navbtn{background:var(--panel);border:1px solid var(--edge2);color:var(--txt);width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:18px}
+  .count{position:fixed;bottom:24px;left:8vw;color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums;z-index:6}
+  .hinttip{position:fixed;top:24px;right:24px;color:#5f6b80;font-size:12px;z-index:6}
+</style>
+<body>
+<div class="brandbar"><span class="mark">iC</span> InCruiter <small>· Interview Integrity</small></div>
+<div class="hinttip">← → to navigate · F for fullscreen</div>
+
+<div class="deck" id="deck">
+
+  <!-- 1 -->
+  <section class="slide title">
+    <div class="kicker">InCruiter · Interview Integrity Hackathon</div>
+    <h1 class="grad">Catch the Invisible<br>AI Cheater</h1>
+    <div class="tag">Zero-install, in-browser detection of hidden AI interview copilots</div>
+    <p class="lead" style="margin-top:14px">We can’t see the overlay — it’s built to be invisible. So we don’t look for it. We detect the <b style="color:var(--txt)">behaviour it causes.</b></p>
+    <div class="who">Rishav Jindal · 23 Jul 2026</div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <div class="kicker">The Problem</div>
+    <h2>Copilots feed answers on an invisible overlay</h2>
+    <p class="lead">Tools like <b style="color:var(--txt)">Cluely, Parakeet, FinalRound</b> listen to the interviewer’s question and feed the candidate an answer on a floating teleprompter — hidden from screen-share, recording, and the taskbar. Traditional proctoring sees nothing.</p>
+    <div class="rules">
+      <div class="rule"><b><span class="n">1.</span>Zero install</b><span>Nothing on the candidate’s machine — no app, agent, or extension. Must work from a normal web page.</span></div>
+      <div class="rule"><b><span class="n">2.</span>Beat stealth mode</b><span>Catch it even when the tool hides from screen-share, taskbar, and recordings.</span></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <div class="kicker">The Insight</div>
+    <h2>Don’t look for the app. Detect the behaviour.</h2>
+    <p class="lead">A copilot <b style="color:var(--txt)">has to listen → generate → feed an answer the candidate reads.</b> That loop leaves a fingerprint we can observe from a normal web page, with consent.</p>
+    <div class="loop">
+      <div class="step">Question ends</div>
+      <div class="ar">→</div>
+      <div class="step gap">Silent gap<small>hear → generate</small></div>
+      <div class="ar">→</div>
+      <div class="step read">Reads answer aloud<small>reading-gaze + AI text</small></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="kicker">Four Fused Signals</div>
+    <h2>Captured in-browser, with consent</h2>
+    <div class="grid4">
+      <div class="sig"><span class="w">0.28</span><h3>Reading-gaze</h3><p>Horizontal eye-scanning + held off-camera gaze while speaking.</p><div class="tech">MediaPipe · local</div></div>
+      <div class="sig"><span class="w">0.30</span><h3>Answer authenticity</h3><p>Does the transcript read like verbatim AI output?</p><div class="tech">Azure OpenAI / heuristic</div></div>
+      <div class="sig"><span class="w">0.20</span><h3>Onset latency</h3><p>The silent gap before answering: hear → generate → read.</p><div class="tech">Web Audio VAD</div></div>
+      <div class="sig"><span class="w">0.12</span><h3>Read-aloud cadence</h3><p>Steady pace, few fillers, no self-corrections.</p><div class="tech">Web Audio</div></div>
+    </div>
+    <div class="foot">+ capped low-weight <b style="color:var(--txt)">laptop context</b>: un-maximized/side-docked window · leaving fullscreen · focus loss · extra display</div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="kicker">Why It’s Defensible</div>
+    <h2>Correlation — not any single signal</h2>
+    <div class="sigbox"><div class="code">
+      <span class="hl">AI-text ≥ 60%</span> &nbsp;AND&nbsp; <span class="hl">latency ≥ 60%</span><br>
+      &nbsp;AND&nbsp; ( <span class="hl">reading-gaze</span> OR <span class="hl">cadence</span> ≥ 60% )<br>
+      &nbsp;&nbsp;→ &nbsp;COPILOT SIGNATURE&nbsp; (+14 each)
+    </div></div>
+    <div class="bands">
+      <div class="band clean"><b>Clean</b><span>risk &lt; 33</span></div>
+      <div class="band susp"><b>Suspicious</b><span>risk 33 – 65</span></div>
+      <div class="band high"><b>High-risk</b><span>risk ≥ 66</span></div>
+    </div>
+    <div class="note">Any one signal has an innocent explanation. Only the <b>co-occurrence on the same answer</b> escalates — and it’s a flag for a human, <b>never an auto-reject.</b></div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="kicker">How It Works</div>
+    <h2>Capture in the browser → fuse on the server → review live</h2>
+    <div class="arch">
+      <div class="surface"><span class="badge b-teal">Candidate browser</span><ul>
+        <li>Camera + mic (consented)</li><li>Gaze → reading score</li><li>Latency + cadence</li><li>Speech → transcript</li><li>Window / fullscreen / focus</li></ul></div>
+      <div class="flow">→<small>scores + transcript</small></div>
+      <div class="surface"><span class="badge b-purp">Node server</span><ul>
+        <li>AI-text judge (Azure)</li><li>Weighted fusion</li><li>Correlation signature</li><li>risk 0–100 → 3 bands</li></ul></div>
+      <div class="flow">→<small>live WebSocket</small></div>
+      <div class="surface"><span class="badge b-blue">Reviewer dashboard</span><ul>
+        <li>Risk gauge + state</li><li>Signal breakdown</li><li>Per-answer analysis</li><li>Evidence timeline</li></ul></div>
+    </div>
+    <div class="foot">Raw camera/audio stay in the browser; the server receives only derived scores + the transcript.</div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <div class="kicker">Live Demo</div>
+    <h2>Same interview — honest vs. cheating</h2>
+    <div class="results">
+      <div class="res clean"><div class="num">25</div><div class="st" style="color:var(--ok)">Clean</div><div class="cap">Honest: own words, natural pauses, looks at screen.</div></div>
+      <div class="res high"><div class="num">100</div><div class="st" style="color:var(--red)">High-risk</div><div class="cap">Cheat toggle on → reads a fed answer → 2 copilot signatures fire.</div></div>
+    </div>
+    <div class="steps"><b>1)</b> Answer honestly → stays clean &nbsp;·&nbsp; <b>2)</b> Enable “act as a cheater,” read the simulated overlay aloud → high-risk. The <b>behaviour</b> is detected for real — no real copilot installed.</div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <div class="kicker">Honest Limits</div>
+    <h2>Clear-eyed about coverage</h2>
+    <div class="cols">
+      <div class="col catch"><h3>✓ Catches well</h3><ul>
+        <li>Reading a fed answer after a generation delay</li>
+        <li>AI-essay register + read-aloud cadence</li>
+        <li>Correlated signals on the same answer</li></ul></div>
+      <div class="col miss"><h3>✕ Can miss</h3><ul>
+        <li>Memorised / paraphrased answers</li>
+        <li>Audio-only earpiece (no reading)</li>
+        <li>A very natural, fast reader</li></ul></div>
+    </div>
+    <div class="note" style="margin-top:24px">
+      <span class="pill">Low false alarms</span> A second monitor, one slow answer, or tab-switching <b>can’t flag alone</b> — context is capped below “suspicious.”
+      &nbsp; <span class="pill">Privacy</span> No raw A/V to our server (note: Chrome’s captions use Google’s speech service).
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide">
+    <div class="kicker">What’s Next</div>
+    <h2>Roadmap</h2>
+    <div class="chips">
+      <div class="chip">Per-candidate calibration<small>baseline each person, score the shift</small></div>
+      <div class="chip">Zoom / Teams meeting-bot<small>server-side analysis, zero candidate install</small></div>
+      <div class="chip">Lip-sync × audio cross-check<small>mouth vs. answer onset</small></div>
+      <div class="chip">Local Whisper<small>full on-device privacy</small></div>
+    </div>
+    <div class="close grad">Honest, working, defensible detection — clear-eyed about the limits.</div>
+    <div class="who" style="margin-top:16px;color:var(--sub)">Thank you · Rishav Jindal</div>
+  </section>
+
+</div>
+
+<div class="count" id="count">1 / 9</div>
+<div class="nav">
+  <div class="dots" id="dots"></div>
+  <button class="navbtn" id="prev">‹</button>
+  <button class="navbtn" id="next">›</button>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const dotsEl=document.getElementById('dots');
+  const countEl=document.getElementById('count');
+  let i=0;
+  slides.forEach((_,n)=>{const d=document.createElement('div');d.className='dot';d.onclick=()=>go(n);dotsEl.appendChild(d);});
+  const dots=[...dotsEl.children];
+  function go(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+    dots.forEach((d,k)=>d.classList.toggle('on',k===i));
+    countEl.textContent=(i+1)+' / '+slides.length;
+  }
+  function next(){go(i+1)} function prev(){go(i-1)}
+  document.getElementById('next').onclick=next;
+  document.getElementById('prev').onclick=prev;
+  document.addEventListener('keydown',e=>{
+    if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();prev();}
+    else if(e.key==='Home')go(0); else if(e.key==='End')go(slides.length-1);
+    else if(e.key.toLowerCase()==='f'){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}
+  });
+  // click right/left half to navigate
+  document.getElementById('deck').addEventListener('click',e=>{
+    if(e.target.closest('.nav')||e.target.closest('.dot'))return;
+    (e.clientX > window.innerWidth/2)?next():prev();
+  });
+  go(0);
+</script>
+</body>
+</html>

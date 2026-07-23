@@ -13,6 +13,8 @@ const PORT = process.env.PORT || 3000;
 const app = express();
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.join(__dirname, '..', 'public')));
+// Serve the pitch deck from the project root at /presentation.html
+app.get('/presentation.html', (_req, res) => res.sendFile(path.join(__dirname, '..', 'presentation.html')));
 
 // ── in-memory session store ──────────────────────────────────────────────────
 const sessions = new Map(); // id -> SessionScorer
