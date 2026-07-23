@@ -60,7 +60,7 @@ A listen-then-feed copilot leaves a behavioural fingerprint. We capture four con
 | **Read-aloud cadence** (Web Audio) | pause rate + loudness steadiness + filler-word rate | reading is steady and filler-free |
 | **Answer authenticity** (Azure OpenAI / heuristic) | "does the transcript read like verbatim AI?" | copilots emit written-not-spoken essays |
 
-Plus two **low-weight context** signals: tab-focus loss and extra-display presence (never decisive — see limits below).
+Plus four **low-weight context** signals (laptop-focused): tab-focus loss, extra-display presence, an un-maximized / side-docked interview window, and leaving fullscreen mid-question. These are **capped** so they can add at most a small nudge — by design they can *never* move an honest candidate above "clean" on their own; they only sharpen the correlation (see limits below).
 
 ### The key idea: correlation, not any single signal
 Any one signal has an innocent explanation. The **signature of a copilot is these signals correlating on the *same* answer** — a silent gap, *then* fluent reading-gaze delivery of AI-essay text. The scorer rewards that co-occurrence and produces **clean / suspicious / high-risk**, never a yes/no verdict.

@@ -58,11 +58,15 @@ $('#endBtn').addEventListener('click', endInterview);
 
 async function join() {
   const useCam = $('#cCam').checked, useMic = $('#cMic').checked, useScreen = $('#cScreen').checked;
+  // Request fullscreen inside the click gesture (best-effort). Enables the
+  // "left fullscreen during a question" signal on laptops.
+  try { await document.documentElement.requestFullscreen?.(); state.everFullscreen = true; } catch {}
   stopPreview();
   try {
     state.stream = await navigator.mediaDevices.getUserMedia({ video: useCam, audio: useMic });
   } catch (e) {
     alert('Camera/microphone access is required to join. ' + e.message);
+    try { if (document.fullscreenElement) await document.exitFullscreen(); } catch {}
     if (useCam) startPreview();
     return;
   }
@@ -97,6 +101,8 @@ async function join() {
   }
 
   setupFocusSignals();
+  setupFullscreenSignal();
+  setupWindowLayoutSignal();
   if (useScreen) reportDisplays();
   setInterval(flushGaze, 800);
   setTimeout(() => askQuestion(), 1200);
@@ -161,6 +167,37 @@ async function reportDisplays() {
   sendSamples([{ type: 'display', screens }]);
 }
 
+// Laptop signal: leaving fullscreen during a question (switching to an overlay/window).
+function setupFullscreenSignal() {
+  document.addEventListener('fullscreenchange', () => {
+    const active = !!document.fullscreenElement;
+    if (!active && state.everFullscreen && state.inTurn) {
+      state.fsLostAt = performance.now();
+    } else if (active && state.fsLostAt) {
+      const dur = performance.now() - state.fsLostAt;
+      if (dur > 250) sendSamples([{ type: 'fullscreen', lost: true, durationMs: dur }]);
+      state.fsLostAt = null;
+    }
+  });
+}
+
+// Laptop signal: interview window shrunk / side-docked to make room for a copilot.
+function setupWindowLayoutSignal() {
+  const report = () => {
+    const availW = screen.availWidth || screen.width, availH = screen.availHeight || screen.height;
+    const w = window.outerWidth || window.innerWidth, h = window.outerHeight || window.innerHeight;
+    const coverage = Math.min(1, (w * h) / (availW * availH || 1));
+    const x = (window.screenX ?? window.screenLeft ?? 0);
+    const halfish = w < availW * 0.62;
+    const leftDock = x < 40 && halfish;
+    const rightDock = (x + w) > availW - 40 && x > availW * 0.3 && halfish;
+    sendSamples([{ type: 'window', coverage, sideDocked: halfish && (leftDock || rightDock) }]);
+  };
+  report();
+  window.addEventListener('resize', () => { clearTimeout(state.winTimer); state.winTimer = setTimeout(report, 400); });
+  setInterval(report, 3000); // catch window MOVES (no move event) and monitor changes
+}
+
 // ── question / answer turn ────────────────────────────────────────────────────
 function askQuestion() {
   state.qIndex++;
@@ -212,6 +249,10 @@ function finishAnswer() {
   state.turn = 'idle';
   stopRecognition();
   hideCopilot();
+
+  // Flush any focus/fullscreen loss still open at the end of the turn.
+  if (state.focusLostAt) { sendSamples([{ type: 'focus', lost: true, durationMs: performance.now() - state.focusLostAt }]); state.focusLostAt = null; }
+  if (state.fsLostAt) { sendSamples([{ type: 'fullscreen', lost: true, durationMs: performance.now() - state.fsLostAt }]); state.fsLostAt = null; }
   $('#turnBtn').disabled = true;
   $('#turnBtn').classList.remove('recording');
   $('#turnState').textContent = 'analysing…';
@@ -274,6 +315,7 @@ function endInterview(complete = false) {
   state.gaze?.stop?.();
   state.stream?.getTracks().forEach(t => t.stop());
   speechSynthesis?.cancel?.();
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch {}
   $('#call').classList.remove('on');
   $('#ended').classList.add('on');
 }

@@ -46,7 +46,25 @@ export const CHANNELS = {
     why: 'A second monitor is a convenient place to park a copilot overlay off to the side.',
     honestLimit: 'Second monitors are extremely common and legitimate. Very low weight; never flags on its own.',
   },
+  window_layout: {
+    weight: 0.05,
+    label: 'Interview window not maximized',
+    why: 'On a single laptop screen, shrinking or side-docking the interview window makes room to place a copilot beside it.',
+    honestLimit: 'People legitimately resize windows. Low-weight context only; feeds correlation, never flags alone.',
+  },
+  fullscreen_exit: {
+    weight: 0.05,
+    label: 'Left fullscreen during a question',
+    why: 'The interview runs fullscreen; leaving it mid-question can mean switching to another window or overlay.',
+    honestLimit: 'Stealth overlays are click-through and sit over a fullscreen window, so ABSENCE proves nothing; notifications also cause exits. Low weight.',
+  },
 };
+
+// Primary = the copilot's direct behavioural fingerprint. Context = weak
+// environmental hints that only nudge (and are capped below the suspicious line).
+const PRIMARY = ['gaze_reading', 'answer_ai', 'latency', 'cadence'];
+const CONTEXT = ['focus', 'display', 'window_layout', 'fullscreen_exit'];
+const CONTEXT_MAX = 12;   // max points context can add — below the 33 "suspicious" cutoff
 
 const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 
@@ -107,6 +125,26 @@ export class SessionScorer {
         this.addEvidence('display', v,
           `${s.screens} displays detected (extended desktop). Common & legitimate — low-weight context only.`);
       }
+    } else if (s.type === 'window') {
+      // s.coverage = fraction of the screen the interview window occupies; s.sideDocked = docked to a half.
+      const cov = clamp(s.coverage ?? 1);
+      const small = clamp((0.78 - cov) / 0.45);          // full-screen → 0; half-screen → ~0.6
+      const v = clamp(small + (s.sideDocked ? 0.25 : 0));
+      const prev = this.channels.window_layout.value;
+      this.channels.window_layout.value = ema(prev, v, 0.5);
+      this.channels.window_layout.updatedAt = Date.now();
+      if (v > 0.5 && (prev == null || prev <= 0.5)) {
+        this.addEvidence('window_layout', v,
+          `Interview window covers only ${Math.round(cov * 100)}% of the screen${s.sideDocked ? ' and is docked to one side' : ''} — room for a side-by-side overlay.`);
+      }
+    } else if (s.type === 'fullscreen') {
+      // s.lost = true when the candidate left fullscreen during a question
+      if (s.lost) {
+        this.channels.fullscreen_exit.value = clamp((this.channels.fullscreen_exit.value || 0) + 0.3);
+        this.channels.fullscreen_exit.updatedAt = Date.now();
+        this.addEvidence('fullscreen_exit', 0.55,
+          `Left fullscreen for ${(s.durationMs / 1000).toFixed(1)}s during a question.`);
+      }
     }
   }
 
@@ -165,18 +203,28 @@ export class SessionScorer {
   }
 
   recompute() {
-    let wsum = 0, acc = 0;
+    // PRIMARY signals (the copilot's direct behavioural fingerprint) drive the score.
+    // CONTEXT signals (window/display/focus/fullscreen) are only a capped nudge — by
+    // design they can NEVER on their own move an honest candidate above "clean".
     const contributions = {};
-    for (const [k, cfg] of Object.entries(CHANNELS)) {
-      const v = this.channels[k].value;
-      if (v == null) continue;             // channel not observed yet → excluded
-      acc += cfg.weight * v;
-      wsum += cfg.weight;
-      contributions[k] = { value: v, weight: cfg.weight, contribution: cfg.weight * v };
-    }
-    const base = wsum > 0 ? (acc / wsum) * 100 : 0;      // 0..100 weighted mean
-    const bonus = Math.min(28, this.signatureHits * 14); // correlated answers dominate
-    this.risk = Math.round(clamp(base * 0.82 + bonus, 0, 100));
+    const collect = (keys) => {
+      let wsum = 0, acc = 0;
+      for (const k of keys) {
+        const v = this.channels[k].value;
+        if (v == null) continue;           // not observed yet → excluded
+        acc += CHANNELS[k].weight * v;
+        wsum += CHANNELS[k].weight;
+        contributions[k] = { value: v, weight: CHANNELS[k].weight, contribution: CHANNELS[k].weight * v };
+      }
+      return wsum > 0 ? acc / wsum : 0;     // 0..1 weighted mean over observed
+    };
+
+    const primaryBase = collect(PRIMARY) * 100;             // 0..100, the real driver
+    const contextScore = collect(CONTEXT);                  // 0..1
+    const contextBonus = contextScore * CONTEXT_MAX;        // capped at CONTEXT_MAX (< suspicious)
+    const signatureBonus = Math.min(28, this.signatureHits * 14);
+
+    this.risk = Math.round(clamp(primaryBase * 0.80 + signatureBonus + contextBonus, 0, 100));
     this.status = this.risk >= 66 ? 'high-risk' : this.risk >= 33 ? 'suspicious' : 'clean';
     this.contributions = contributions;
     return this.snapshot();

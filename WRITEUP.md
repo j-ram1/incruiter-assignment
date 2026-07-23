@@ -11,7 +11,7 @@ These tools are *built* to be invisible to screen-share, recording, and the task
 3. **Read-aloud cadence** — pause rate, loudness steadiness, and filler-word rate. Reading is steady and filler-free; spontaneous speech is not.
 4. **Answer authenticity** — an LLM judge (Azure OpenAI, with an offline heuristic fallback) rates how much the transcript reads like verbatim, "written-not-spoken" AI output.
 
-Two extra signals — tab-focus loss and extra-display presence — are included but **weighted very low**, because stealth overlays are often click-through and second monitors are legitimate.
+Four extra context signals — tab-focus loss, extra-display presence, an un-maximized/side-docked interview window, and leaving fullscreen mid-question (the last two target "where does the overlay physically fit on one laptop screen?") — are included but **capped**: they can add at most a small nudge and can *never* push an honest candidate above "clean" alone, because stealth overlays are click-through and second monitors are legitimate.
 
 ## Why this is defensible, not a gimmick
 No single signal is proof; each has an innocent explanation (a slow thinker, an articulate candidate, a second monitor). **The copilot's real signature is correlation**: a silent gap, *then* fluent reading-gaze delivery of AI-essay text, on the *same* answer. The scorer only escalates to **high-risk** when the hard-to-fake-together signals co-occur, and it outputs **clean / suspicious / high-risk** with a full evidence trail for a human.
