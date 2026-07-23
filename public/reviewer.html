@@ -1,0 +1,60 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reviewer dashboard</title>
+<link rel="stylesheet" href="/css/styles.css">
+<header class="top">
+  <div class="brand"><span class="dot"></span> Reviewer dashboard <small>· interview integrity</small></div>
+  <span class="pill" id="wsPill">connecting…</span>
+</header>
+<div class="wrap">
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>Sessions</h3>
+      <div class="sessionlist" id="sessions"><p class="muted small">Waiting for an interview to start…</p></div>
+    </div>
+    <div class="card">
+      <h3>What this can & can't catch (read me)</h3>
+      <p class="small">This is a <b>decision-support signal, not a verdict.</b> We cannot see a stealth overlay directly;
+        we infer it from consented behavioural signals. A <b>high-risk</b> score means several independent signals
+        <i>correlated on the same answers</i> — the signature of a listen-then-feed copilot.</p>
+      <ul class="small muted" style="margin:8px 0 0;padding-left:18px">
+        <li><b>Catches well:</b> reading a fed answer off-screen after a generation delay, in AI-essay register.</li>
+        <li><b>Can miss:</b> a candidate who memorises/paraphrases, audio-only earpiece with no reading, or reads very naturally.</li>
+        <li><b>Won't flag alone:</b> a second monitor, one slow answer, or occasional tab-switching.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="detail" style="display:none">
+    <div class="grid cols-3" style="margin-top:18px">
+      <div class="card gauge">
+        <h3 style="text-align:left">Risk</h3>
+        <div class="num" id="risk">0</div>
+        <div class="state status-clean" id="state">CLEAN</div>
+        <div class="bar"><span id="bar" class="bg-clean" style="width:0%"></span></div>
+        <p class="tiny muted" id="sigLine" style="margin-top:12px"></p>
+      </div>
+      <div class="card" style="grid-column: span 2">
+        <h3>Signal breakdown (weighted fusion)</h3>
+        <div id="channels"></div>
+      </div>
+    </div>
+
+    <div class="grid cols-2" style="margin-top:18px">
+      <div class="card">
+        <h3>Per-answer analysis</h3>
+        <div class="answers" id="answers"><p class="muted small">No answers yet.</p></div>
+      </div>
+      <div class="card">
+        <h3>Evidence timeline</h3>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3>Consent on record</h3>
+      <p class="small muted" id="consent"></p>
+    </div>
+  </div>
+</div>
+<script type="module" src="/js/reviewer.js"></script>

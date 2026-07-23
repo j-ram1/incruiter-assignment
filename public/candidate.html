@@ -1,0 +1,80 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview session</title>
+<link rel="stylesheet" href="/css/styles.css">
+<header class="top">
+  <div class="brand"><span class="dot"></span> Interview session <small id="sid">· not started</small></div>
+  <span class="pill" id="judgePill">judge: …</span>
+</header>
+
+<!-- Teleprompter overlay used ONLY for the labelled cheating demo. In the real
+     world this represents the hidden Cluely/Parakeet overlay we cannot see. -->
+<div class="teleprompter" id="tele">
+  <div class="lbl">▶ SIMULATED AI COPILOT OVERLAY — read this aloud (represents the hidden tool)</div>
+  <p id="teleText"></p>
+</div>
+
+<div class="wrap">
+
+  <!-- CONSENT -->
+  <div class="card" id="consentCard">
+    <h2>Consent & privacy</h2>
+    <p class="small muted">This mock interview captures signals locally in your browser. Nothing is uploaded except
+      derived signal scores and the answer transcript for integrity analysis. No raw video or audio leaves your device.</p>
+    <label class="check"><input type="checkbox" id="cCam" checked> Use my <b>camera</b> for gaze/reading analysis (frames processed in-browser; not uploaded).</label>
+    <label class="check"><input type="checkbox" id="cMic" checked> Use my <b>microphone</b> for answer timing, cadence & transcription.</label>
+    <label class="check"><input type="checkbox" id="cScreen"> Report my <b>display layout</b> (number of monitors) — optional, low-weight context.</label>
+    <div style="margin-top:14px">
+      <input id="candName" placeholder="Your name (optional)" style="padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);width:260px">
+      <button id="startBtn">I consent — start interview</button>
+    </div>
+    <p class="notice" style="margin-top:14px">Best in <b>Chrome or Edge</b> (Web Speech transcription + camera). A working internet connection is used to load the in-browser face model and speech service.</p>
+  </div>
+
+  <!-- INTERVIEW -->
+  <div id="interview" style="display:none">
+    <div class="grid cols-2">
+      <div class="card">
+        <div class="videowrap">
+          <video id="cam" autoplay playsinline muted></video>
+          <div class="gazebadge" id="gazeBadge">gaze: —</div>
+        </div>
+        <div style="margin-top:12px" class="small muted" id="micState">mic: idle</div>
+      </div>
+
+      <div class="card">
+        <h3>Question <span id="qNum"></span> / <span id="qTotal"></span></h3>
+        <p style="font-size:17px" id="qText">—</p>
+        <div style="margin:14px 0">
+          <button id="askBtn">▶ Ask question</button>
+          <button id="answerBtn" class="ghost" disabled>● Start answering</button>
+          <button id="stopBtn" class="ghost" disabled>■ Finish answer</button>
+        </div>
+        <div class="notice" id="turnState">Press “Ask question”. Timing starts when the question finishes.</div>
+
+        <h3 style="margin-top:18px">Live transcript</h3>
+        <textarea id="transcript" rows="4" style="width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px" placeholder="(your spoken answer appears here — you can also type/edit)"></textarea>
+
+        <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+          <h3>Demo controls</h3>
+          <p class="tiny muted">To reproduce a cheating scenario without installing a real overlay: turn this on, then read the teleprompter answer aloud when you answer. Your <i>behaviour</i> (reading-gaze, latency, cadence, AI-style text) is detected for real.</p>
+          <label class="check"><input type="checkbox" id="cheatMode"> <b>Act as a cheater</b> (show simulated AI overlay to read from)</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3>This session's live risk (also on the reviewer dashboard)</h3>
+      <div class="grid cols-3">
+        <div class="gauge"><div class="num" id="riskNum">0</div><div class="state status-clean" id="riskState">CLEAN</div></div>
+        <div style="grid-column: span 2">
+          <div class="bar"><span id="riskBar" class="bg-clean" style="width:0%"></span></div>
+          <p class="tiny muted" id="riskHint" style="margin-top:10px">Answer a few questions to build a signal.</p>
+          <a href="/reviewer.html" target="_blank" class="small">Open full reviewer dashboard ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/js/candidate.js"></script>

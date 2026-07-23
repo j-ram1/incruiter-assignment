@@ -1,0 +1,36 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invisible-AI-Cheater Detector</title>
+<link rel="stylesheet" href="/css/styles.css">
+<header class="top">
+  <div class="brand"><span class="dot"></span> Interview Integrity <small>· catch the invisible AI cheater</small></div>
+  <span class="pill" id="judgePill">judge: …</span>
+</header>
+<div class="wrap">
+  <div class="card" style="margin-bottom:18px">
+    <h2>Zero-install detection of hidden AI interview copilots</h2>
+    <p class="muted small">
+      Tools like Cluely / Parakeet / FinalRound feed a candidate answers on an overlay that is invisible to
+      screen-share and recording. We can't see the overlay — so we infer it from the <b>behaviour it causes</b>,
+      captured entirely inside this web page (with consent): reading-gaze, answer-onset latency, read-aloud
+      cadence, and "reads-like-verbatim-AI" content. Signals are fused into a risk score for a human reviewer.
+    </p>
+  </div>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>Candidate — mock interview</h3>
+      <p class="small muted">Open on the machine being interviewed. Runs the interview and captures signals. Includes an honest run and a clearly-labelled "act as a cheater" demo.</p>
+      <a href="/candidate.html"><button>Open interview session →</button></a>
+    </div>
+    <div class="card">
+      <h3>Reviewer — dashboard</h3>
+      <p class="small muted">Live risk score, per-signal breakdown, evidence timeline, and an explicit "what this can and can't catch" panel. Open on a second window/screen.</p>
+      <a href="/reviewer.html"><button class="ghost">Open reviewer dashboard →</button></a>
+    </div>
+  </div>
+</div>
+<script>
+  fetch('/api/config').then(r=>r.json()).then(c=>{
+    document.getElementById('judgePill').textContent = 'judge: ' + c.judge;
+  });
+</script>
