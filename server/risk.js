@@ -74,6 +74,53 @@ function ema(prev, next, alpha) {
   return prev * (1 - alpha) + next * alpha;
 }
 
+function summarizeAnswer(record) {
+  const parts = [];
+  if (record.isSignature) {
+    parts.push('This answer shows a strong copilot-style signal and performance pattern.');
+  } else if (record.aiScore >= 0.6 || record.latencyScore >= 0.6 || record.gazeNow >= 0.6) {
+    parts.push('This answer shows some suspicious signals, but not enough to be a full signature.');
+  } else {
+    parts.push('This answer looks broadly consistent with normal spontaneous performance.');
+  }
+
+  if (record.latencyScore >= 0.6) {
+    parts.push('The response had a notably delayed onset, which is consistent with hearing and reading a generated answer.');
+  } else if (record.latencyScore >= 0.35) {
+    parts.push('The response had a moderate delay before speaking began.');
+  } else {
+    parts.push('The response started quickly, which is more consistent with answering directly.');
+  }
+
+  if (record.aiScore >= 0.6) {
+    parts.push('The transcript also read like polished, AI-style prose.');
+  } else if (record.aiScore >= 0.3) {
+    parts.push('The wording was somewhat polished, but not strongly AI-like.');
+  } else {
+    parts.push('The wording did not strongly resemble AI-generated prose.');
+  }
+
+  return parts.join(' ');
+}
+
+function summarizeInterview(scorer) {
+  const answerCount = scorer.answers.length;
+  const signatureCount = scorer.signatureHits;
+  const topSignals = Object.entries(scorer.channels)
+    .filter(([, c]) => c.value != null)
+    .sort((a, b) => (b[1].value || 0) - (a[1].value || 0))
+    .slice(0, 3)
+    .map(([k]) => CHANNELS[k]?.label || k);
+
+  if (scorer.risk >= 66) {
+    return `This interview was scored as high-risk because ${signatureCount} answer${signatureCount === 1 ? '' : 's'} showed a strong copilot-style signature and the strongest signals were ${topSignals.join(', ')}. The pattern is consistent with a listen-then-feed overlay rather than a normal spontaneous answer.`;
+  }
+  if (scorer.risk >= 33) {
+    return `This interview was scored as suspicious because some answers showed elevated latency or AI-like phrasing, and the evidence was reinforced by ${topSignals.join(', ')}. The reviewer should inspect the transcript and timing closely.`;
+  }
+  return `This interview was scored as clean because the signals stayed weak across ${answerCount} answer${answerCount === 1 ? '' : 's'}, and there was no clear correlation between latency, reading-gaze, and AI-like phrasing.`;
+}
+
 export class SessionScorer {
   constructor(id, meta = {}) {
     this.id = id;
@@ -183,7 +230,10 @@ export class SessionScorer {
       aiSource: rec.ai?.source,
       isSignature,
       strongCount,
+      summary: '',
     };
+
+    record.summary = summarizeAnswer(record);
     this.answers.push(record);
 
     this.addEvidence('answer_ai', aiScore,
@@ -227,6 +277,7 @@ export class SessionScorer {
     this.risk = Math.round(clamp(primaryBase * 0.80 + signatureBonus + contextBonus, 0, 100));
     this.status = this.risk >= 66 ? 'high-risk' : this.risk >= 33 ? 'suspicious' : 'clean';
     this.contributions = contributions;
+    this.overallSummary = summarizeInterview(this);
     return this.snapshot();
   }
 
@@ -246,6 +297,7 @@ export class SessionScorer {
         }])),
       contributions: this.contributions || {},
       answers: this.answers,
+      overallSummary: this.overallSummary || summarizeInterview(this),
       evidence: this.evidence.slice(-120),
       consent: this.consent,
     };

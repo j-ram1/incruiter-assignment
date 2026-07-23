@@ -82,8 +82,11 @@ function renderDetail(s) {
         <span>cadence <b>${pc(a.cadenceScore)}</b></span>
         <span>reading-gaze <b>${pc(a.gazeNow)}</b></span>
       </div>
+      ${a.summary ? `<div class="small" style="margin-top:8px">${escape(a.summary)}</div>` : ''}
       ${a.aiRationale ? `<div class="tiny muted" style="margin-top:6px">judge: ${escape(a.aiRationale)}</div>` : ''}
     </div>`).join('') : '<p class="muted small">No answers yet.</p>';
+
+  $('#overallSummary').textContent = s.overallSummary || 'No summary yet.';
 
   // evidence log
   const ev = (s.evidence || []).slice().reverse();
