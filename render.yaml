@@ -1,0 +1,22 @@
+# Render.com blueprint — deploys the working demo with HTTPS + WebSockets.
+# Free plan note: the instance sleeps after ~15 min idle; first request after
+# that takes ~30-60s to wake. Open the URL a few minutes before demoing.
+services:
+  - type: web
+    name: incruiter-integrity
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/config
+    # Optional: set these in the Render dashboard to enable the Azure OpenAI
+    # answer judge. Leave unset and the app falls back to the offline heuristic.
+    envVars:
+      - key: AZURE_OPENAI_ENDPOINT
+        sync: false
+      - key: AZURE_OPENAI_API_KEY
+        sync: false
+      - key: AZURE_OPENAI_DEPLOYMENT
+        sync: false
+      - key: AZURE_OPENAI_API_VERSION
+        sync: false

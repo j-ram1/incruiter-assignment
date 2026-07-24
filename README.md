@@ -19,6 +19,22 @@ Then open:
 
 Use **Chrome or Edge** (needs the Web Speech API for transcription + camera). Put the two pages side by side (or on two screens) to watch the risk update live.
 
+## Live deployment (hosted demo)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/j-ram1/incruiter)
+
+The app needs **HTTPS** (browsers only allow camera/mic on secure origins) and **WebSockets** (live reviewer dashboard), so it deploys as a Render **Web Service** via the included [`render.yaml`](render.yaml):
+
+1. Click the button above (or render.com → *New + → Blueprint* → pick this repo) and approve.
+2. Render builds with `npm install` and runs `npm start` — no other config needed.
+3. Your demo URLs become:
+   - `https://<your-app>.onrender.com/candidate.html` (interview)
+   - `https://<your-app>.onrender.com/reviewer.html` (reviewer dashboard)
+   - `https://<your-app>.onrender.com/presentation.html` (pitch deck)
+4. *(Optional)* Add the `AZURE_OPENAI_*` environment variables in the Render dashboard to enable the Azure judge; without them the offline heuristic judge runs automatically.
+
+> **Free-tier note:** the instance sleeps after ~15 min idle and takes ~30–60 s to wake — open the URL a few minutes before demoing/judging.
+
 ### Optional: Azure OpenAI answer judge
 The "answer reads like verbatim AI" signal uses Azure OpenAI if configured, and **falls back to an offline heuristic automatically** if not — the demo runs either way.
 
