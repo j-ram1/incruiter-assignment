@@ -21,7 +21,7 @@ Use **Chrome or Edge** (needs the Web Speech API for transcription + camera). Pu
 
 ## Live deployment (hosted demo)
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/j-ram1/incruiter)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/j-ram1/incruiter-assignment)
 
 The app needs **HTTPS** (browsers only allow camera/mic on secure origins) and **WebSockets** (live reviewer dashboard), so it deploys as a Render **Web Service** via the included [`render.yaml`](render.yaml):
 
